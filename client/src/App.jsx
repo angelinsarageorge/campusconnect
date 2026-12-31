@@ -741,7 +741,7 @@ export default function App() {
       )}
 
       <footer className="footer">
-        CampusConnect &bull; Built with React, Express, CommonJS &amp; MongoDB
+        CampusConnect &bull; Built with React, Express, CommonJS &amp; MongoDB &bull; Deployed on AWS EC2 via GitHub Actions
       </footer>
     </div>
   );
