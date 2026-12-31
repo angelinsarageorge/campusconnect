@@ -1,0 +1,48 @@
+services:
+  mongo:
+    image: mongo:8.0
+    container_name: campusconnect-mongo
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - campusconnect-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  server:
+    build: ./server
+    container_name: campusconnect-server
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      MONGO_URI: mongodb://mongo:27017/campusconnect
+    expose:
+      - "5000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - campusconnect-net
+
+  client:
+    build: ./client
+    container_name: campusconnect-client
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - server
+    networks:
+      - campusconnect-net
+
+volumes:
+  mongo_data:
+
+networks:
+  campusconnect-net:
+    driver: bridge
